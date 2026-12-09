@@ -85,14 +85,16 @@ def push_to_google_sheet(flat_rows, sis_id, course_name):
     clean_title = re.sub(r'[:\\\/\?\*\[\]]', '_', sis_id)
     safe_title = clean_title[:31]
 
+    total_expected_rows = str(max(500, len(flat_rows) + 60))
+
     try:
         ws = sh.worksheet(safe_title)
         print(f"  Worksheet {safe_title} exists. Recreating worksheet to clear all formats and contents...")
         sh.del_worksheet(ws)
-        ws = sh.add_worksheet(title=safe_title, rows="200", cols="20")
+        ws = sh.add_worksheet(title=safe_title, rows=total_expected_rows, cols="20")
     except gspread.exceptions.WorksheetNotFound:
         print(f"  Worksheet {safe_title} not found. Creating...")
-        ws = sh.add_worksheet(title=safe_title, rows="200", cols="20")
+        ws = sh.add_worksheet(title=safe_title, rows=total_expected_rows, cols="20")
 
     # Education Tracker Condition: Exclude any Graded Discussions
     flat_rows = [
